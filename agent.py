@@ -31,7 +31,14 @@ from uagents_core.contrib.protocols.chat import (
 )
 
 from tools.deals import load_deals
-from tools.matcher import format_deal_list, make_checklist, parse_profile, rank_deals
+from tools.matcher import (
+    UserProfile,
+    format_deal_list,
+    make_checklist,
+    parse_profile,
+    rank_deals,
+)
+from tools.nebius import badge_line, parse_profile_llm, summarize_top_pick
 
 AGENT_NAME = os.environ.get("AGENT_NAME", "ai-deal-hunter")
 AGENT_SEED = os.environ.get("AGENT_SEED", "ai-deal-hunter-dev-seed-change-me")
@@ -71,10 +78,12 @@ def extract_text(msg: ChatMessage) -> str:
     return "\n".join(parts).strip()
 
 
-def handle_user_text(text: str, last_ranked_ids: list[str]) -> tuple[str, list[str]]:
+def handle_user_text(text: str, last_ranked_ids: list[str],
+                     profile: UserProfile | None = None) -> tuple[str, list[str]]:
     """Core conversation logic (pure; unit-testable without the network).
 
-    Returns (reply_text, new_last_ranked_ids).
+    Returns (reply_text, new_last_ranked_ids). When `profile` is given
+    (e.g. parsed by Nebius on the hot path) it replaces rule parsing.
     """
     deals = load_deals()
     by_id = {d.id: d for d in deals}
@@ -90,7 +99,8 @@ def handle_user_text(text: str, last_ranked_ids: list[str]) -> tuple[str, list[s
     if re.search(r"\b(help|hi|hello|hey|start)\b", text, re.I) and len(text) < 40:
         return HELP_TEXT, last_ranked_ids
 
-    profile = parse_profile(text)
+    if profile is None:
+        profile = parse_profile(text)
     if not profile.tools and profile.budget_usd is None:
         return HELP_TEXT, last_ranked_ids
 
@@ -99,6 +109,16 @@ def handle_user_text(text: str, last_ranked_ids: list[str]) -> tuple[str, list[s
     if ranked:
         reply += ("\n\nWant the claim steps for one of these? "
                   "Reply e.g. \"checklist 1\".")
+    else:
+        # Name the binding constraint so the user can relax exactly that.
+        from dataclasses import replace
+        relaxed = rank_deals(replace(profile, max_risk="high"), deals)
+        if relaxed and profile.max_risk != "high":
+            reply += (f"\n\nNote: {len(relaxed)} current deal(s) match your "
+                      f"tools and budget but sit above your "
+                      f"\"{profile.max_risk}\" risk tolerance. Reply "
+                      f"\"medium risk\" (or \"high risk\") and I'll show them "
+                      f"with their risk tags so you can judge.")
     return reply, [r.deal.id for r in ranked]
 
 
@@ -113,7 +133,25 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
 
     state_key = f"last_ranked:{sender}"
     last_ids = ctx.storage.get(state_key) or []
-    reply, new_ids = handle_user_text(text, list(last_ids))
+
+    # Nebius hot path: parse the profile with an open model on Token
+    # Factory; any failure falls back to rule parsing (no badge shown).
+    # Checklist/help turns skip the model entirely.
+    is_checklist = bool(re.match(
+        r"\s*(?:checklist|steps?|how to claim)\s*\d*", text, re.I))
+    profile, telemetry = (None, None) if is_checklist else await parse_profile_llm(text)
+    reply, new_ids = handle_user_text(text, list(last_ids), profile=profile)
+
+    if telemetry is not None and new_ids and not is_checklist:
+        deals_by_id = {d.id: d for d in load_deals()}
+        top = deals_by_id.get(new_ids[0])
+        if top is not None and profile is not None:
+            summary, _ = await summarize_top_pick(
+                profile, top.offer, top.risk_reason)
+            if summary:
+                reply += f"\n\n💡 {summary}"
+        reply += f"\n\n{badge_line(telemetry)}"
+
     ctx.storage.set(state_key, new_ids)
 
     await ctx.send(

@@ -18,8 +18,22 @@ from tools.deals import SEED_DEALS  # noqa: E402
 
 
 def main() -> None:
-    out = Path(__file__).resolve().parent.parent / "deals.json"
+    root = Path(__file__).resolve().parent.parent
+    out = root / "deals.json"
     data = [asdict(d) for d in SEED_DEALS]
+    # Merge the latest Luxor Sandbox vetting run, when present, so the
+    # deployed agent surfaces real sandbox-vetting provenance per deal.
+    vetted_path = root / "proof" / "vetted.json"
+    if vetted_path.exists():
+        vetted = {v["id"]: v for v in json.loads(
+            vetted_path.read_text(encoding="utf-8"))}
+        for d in data:
+            v = vetted.get(d["id"])
+            if v:
+                d["vetted_at"] = v.get("vetted_at", "")
+                d["vet_session"] = v.get("vet_session", "")
+                d["vet_notes"] = "; ".join(v.get("flags") or [])
+        print(f"merged sandbox vetting for {len(vetted)} deals")
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                    encoding="utf-8")
     print(f"wrote {len(data)} deals to {out}")

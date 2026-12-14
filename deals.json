@@ -23,7 +23,10 @@
       "openai"
     ],
     "cancel_reminder": "Credits expire ~30 days after grant; no renewal to cancel",
-    "status": "active"
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "chatgpt-plus-free-month",
@@ -48,7 +51,10 @@
       "openai"
     ],
     "cancel_reminder": "Cancel auto-renew the same day you subscribe",
-    "status": "unstable"
+    "status": "unstable",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "gemini-ios-discount",
@@ -73,7 +79,10 @@
       "google"
     ],
     "cancel_reminder": "Cancel before the 4th monthly charge ($19.99)",
-    "status": "unstable"
+    "status": "unstable",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "google-one-199x3",
@@ -98,7 +107,10 @@
       "google"
     ],
     "cancel_reminder": "Cancel before the 4th monthly charge ($19.99)",
-    "status": "active"
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "gemini-team-trial",
@@ -123,7 +135,10 @@
       "google"
     ],
     "cancel_reminder": "Cancel renewal before the 1-month trial ends",
-    "status": "active"
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "google-student-offer",
@@ -148,7 +163,10 @@
       "google"
     ],
     "cancel_reminder": "Redeem by 2026-12-31; do not interrupt the subscription",
-    "status": "active"
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "kiro-december-10k",
@@ -174,7 +192,10 @@
       "claude"
     ],
     "cancel_reminder": "Downgrade to Free right after upgrading; billing starts 2027-01-01 otherwise",
-    "status": "active"
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "zcode-glm-credits",
@@ -199,7 +220,10 @@
       "cursor"
     ],
     "cancel_reminder": "Credits expire per batch; spend promptly",
-    "status": "unstable"
+    "status": "unstable",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "gpt-dot-subagents",
@@ -224,7 +248,10 @@
       "codex"
     ],
     "cancel_reminder": "No renewal; daily limit resets in ~2-14h",
-    "status": "active"
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   },
   {
     "id": "doubao-teacher",
@@ -247,6 +274,9 @@
       "doubao"
     ],
     "cancel_reminder": "No renewal; benefit runs its term",
-    "status": "active"
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
   }
 ]

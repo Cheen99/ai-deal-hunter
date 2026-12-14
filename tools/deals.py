@@ -34,6 +34,9 @@ class Deal:
     tools: list[str] = field(default_factory=list)  # tools this deal serves
     cancel_reminder: str = ""   # when to cancel auto-renewal
     status: str = "active"      # active | unstable | expired
+    vetted_at: str = ""         # ISO date of last sandbox vetting run
+    vet_session: str = ""       # Luxor Sandbox session id that vetted it
+    vet_notes: str = ""         # vetting flags, "; "-joined
 
 
 SEED_DEALS: list[Deal] = [

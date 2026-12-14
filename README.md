@@ -59,6 +59,19 @@ Environment variables:
 | `AGENT_PORT` | `8001` | Local port |
 | `USE_MAILBOX` | `true` | Agentverse mailbox (needed for ASI:One reachability) |
 | `DEALS_FEED_URL` | — | Optional JSON feed URL for live deal updates |
+| `NEBIUS_API_KEY` | — | Nebius Token Factory key (server-side only); unset = rule-based parsing |
+| `NEBIUS_BASE_URL` | `https://api.tokenfactory.nebius.com/v1` | Token Factory endpoint |
+| `NEBIUS_MODEL_ID` | `Qwen/Qwen3-30B-A3B-Instruct-2507` | Active catalog model id — confirm in the Token Factory console before deploying |
+
+## Nebius Token Factory (Power-Up)
+
+Nebius sits on the real user-facing hot path, not in a background script:
+
+1. **Profile parsing** — the user's chat text is sent to an open model on Token Factory (`POST /v1/chat/completions`, JSON mode) and extracted into `{tools, budget_usd, max_risk}`, which feeds the matcher.
+2. **Personalized summary** — a second call writes a one-line "why this fits you / what to watch" for the top-ranked deal.
+3. **Live runtime badge** — replies that used Nebius end with `⚡ Nebius · <model> · <latency>ms · <tok/s>`, computed from that call's measured latency and reported `usage.completion_tokens`.
+
+If `NEBIUS_API_KEY` is unset or a call fails/times out (12s cap), the agent falls back to deterministic rule-based parsing and shows no badge — the core deal-matching tool execution is unaffected. See `tools/nebius.py` and `tests/test_nebius.py`.
 
 ## Register on Agentverse & test in ASI:One
 
@@ -70,6 +83,24 @@ Environment variables:
 6. Keep the agent running (or deploy it to a host) — ASI:One can only reach it while it's online via the mailbox.
 7. Open [ASI:One](https://asi1.ai) chat and ask e.g. *"Find me free AI deals — I use ChatGPT and Gemini, free only, medium risk"*. ASI:One should route to AI Deal Hunter; try the demo conversations in `demo_script.md`.
 8. For the Merry Shipmas submission: submit the public GitHub repo URL + the agent address + a short demo video (see `demo_script.md`) before **2026-12-20 15:59 (Asia/Shanghai)**.
+
+## Luxor Sandbox deep-vet (Power-Up)
+
+The agent's vetting tool runs for real inside a **Luxor Sandbox** VM:
+
+- `tools/vet.py` — standalone vetting logic (deadline proximity, staleness, instability and source-reliability flags per deal). The identical file runs locally and inside the sandbox.
+- `luxor_proof.py` — creates a sandbox session via the `luxor_ai` SDK, uploads `deals.json` + `vet.py`, executes the vetting inside the VM, and writes proof artifacts (`proof/luxor-run-<timestamp>.json/.log`, session id + `uname`/`whoami` output + sandbox-produced results). `--serve` additionally exposes a live preview URL from the sandbox.
+- `tools/export_feed.py` merges the latest sandbox vetting (`proof/vetted.json`) into `deals.json`, so the deployed agent's checklists show real provenance: `🛡️ Sandbox-vetted <date> · Luxor session <id>…` plus any vetting flags.
+
+Run it (key stays on the driver side, never in the sandbox or repo):
+
+```bash
+pip install luxor-ai
+LUXOR_API_KEY=lx_... python luxor_proof.py
+python tools/export_feed.py   # merge vetting into the live feed
+```
+
+Claiming the event credits: sign up via https://luxor.ai/events/merry-shipmas (USD 250 applied automatically, no card, no code), then create the API key in the dashboard. Note: promo-credit workspaces have restricted sandbox egress (GitHub raw + package registries allowed), which this design respects — vetting runs on uploaded data, not live scraping.
 
 ## Data & freshness
 

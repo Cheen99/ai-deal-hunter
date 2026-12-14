@@ -158,4 +158,11 @@ def make_checklist(deal: Deal) -> str:
     lines.append(f"[ ] Screenshot the confirmation (amount + expiry) for your records")
     lines.append(f"\nData last verified {deal.last_verified} ({deal.source_type} source). "
                  "Terms can change — re-check the entry page before paying anything.")
+    if deal.vetted_at:
+        vet = f"🛡️ Sandbox-vetted {deal.vetted_at}"
+        if deal.vet_session:
+            vet += f" · Luxor session {deal.vet_session[:8]}…"
+        if deal.vet_notes:
+            vet += f"\nVetting flags: {deal.vet_notes}"
+        lines.append(vet)
     return "\n".join(lines)
