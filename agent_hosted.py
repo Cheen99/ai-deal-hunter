@@ -1,7 +1,7 @@
 """AI Deal Hunter — single-file Agentverse hosted agent.
 
 Fetch.ai uAgents agent speaking the Agent Chat Protocol (ACP 0.3.0),
-discoverable in ASI:One. Self-contained: stdlib + uagents only.
+discoverable in ASI:One. Self-contained: stdlib + uagents + requests.
 
 What it does (real tool execution, not a chat wrapper):
   1. Parses the user's tools / budget / risk tolerance from chat text.
@@ -28,16 +28,25 @@ Power-Ups:
 Deploy: paste this whole file into an Agentverse hosted agent; set
 NEBIUS_API_KEY / NEBIUS_MODEL_ID in Agent Settings when available.
 Local:  python agent_hosted.py
+
+Hosted-runtime notes (Agentverse Hosted Agents):
+  - In-memory state resets after every invocation, so all cross-message
+    state lives in ctx.storage (Agent Storage): per-sender sessions under
+    "session:<sender>" and the deals-feed cache under "deals_feed_cache".
+  - HTTP goes through `requests` (allowlisted); no filesystem access.
+  - Secrets come from environment variables set in Agent Settings.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
-import urllib.request
-from dataclasses import dataclass, field
+import time
+from dataclasses import dataclass, field, replace
 from datetime import date
 
+import requests
 from uagents import Agent, Context, Protocol
 from uagents_core.contrib.protocols.chat import (
     ChatAcknowledgement,
@@ -340,21 +349,57 @@ def _embedded_deals() -> list[Deal]:
     return [_deal_from_dict(d) for d in json.loads(EMBEDDED_DEALS_JSON)]
 
 
-def load_deals(feed_url: str | None = None, timeout: float = 5.0) -> list[Deal]:
-    """Return deals from the live GitHub feed, else the embedded copy."""
+FEED_CACHE_KEY = "deals_feed_cache"
+FEED_CACHE_TTL_SECONDS = 6 * 60 * 60  # refetch the feed at most every 6h
+
+
+def _fetch_feed_raw(feed_url: str, timeout: float = 5.0) -> list[dict]:
+    resp = requests.get(
+        feed_url, timeout=timeout,
+        headers={"User-Agent": "ai-deal-hunter/1.0"})
+    resp.raise_for_status()
+    raw = resp.json()
+    if not isinstance(raw, list) or not raw:
+        raise ValueError("feed did not return a non-empty list")
+    return raw
+
+
+def get_deals(storage, feed_url: str | None = None,
+              timeout: float = 5.0, now: float | None = None) -> list[Deal]:
+    """Deals for this invocation, using ctx.storage as a 6h feed cache.
+
+    `storage` is any object with get(key)/set(key, value) (ctx.storage in
+    production, a dict-backed fake in tests). Cache shape:
+    {"fetched_at": epoch_seconds, "deals": [raw deal dicts]}.
+    Fresh cache wins; otherwise fetch via requests; on fetch failure use
+    the stale cache if present, else the embedded dataset.
+    """
     url = feed_url if feed_url is not None else FEED_URL
+    now = time.time() if now is None else now
+    cache = storage.get(FEED_CACHE_KEY) if storage is not None else None
+    if cache and now - float(cache.get("fetched_at", 0)) < FEED_CACHE_TTL_SECONDS:
+        deals = [_deal_from_dict(d) for d in cache.get("deals") or []]
+        if deals:
+            return deals
     if url:
         try:
-            req = urllib.request.Request(
-                url, headers={"User-Agent": "ai-deal-hunter/1.0"})
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-            deals = [_deal_from_dict(d) for d in raw]
-            if deals:
-                return deals
+            raw = _fetch_feed_raw(url, timeout=timeout)
+            if storage is not None:
+                storage.set(FEED_CACHE_KEY,
+                            {"fetched_at": now, "deals": raw})
+            return [_deal_from_dict(d) for d in raw]
         except Exception:
-            pass  # fall back to the embedded dataset
+            pass  # stale cache / embedded fallback below
+    if cache and cache.get("deals"):
+        deals = [_deal_from_dict(d) for d in cache["deals"]]
+        if deals:
+            return deals
     return _embedded_deals()
+
+
+def load_deals(feed_url: str | None = None, timeout: float = 5.0) -> list[Deal]:
+    """Storage-free convenience wrapper (local runs / tests)."""
+    return get_deals(None, feed_url=feed_url, timeout=timeout)
 
 
 def is_current(deal: Deal, today: date | None = None) -> bool:
@@ -526,16 +571,13 @@ def make_checklist(deal: Deal) -> str:
 
 # ---------------------------------------------------------------------------
 # Nebius Token Factory (Power-Up): open-model reasoning on the hot path.
-# Stdlib-only (urllib) so this file stays self-contained. If
+# Uses `requests` (allowlisted on Agentverse hosted agents). If
 # NEBIUS_API_KEY is unset or a call fails, everything falls back to the
 # rule-based parser and no badge is shown. Replies that used Nebius end
 # with a live badge: real model name, measured latency, tokens/sec.
 # Env: NEBIUS_API_KEY, NEBIUS_BASE_URL (default below), NEBIUS_MODEL_ID
 # (confirm an ACTIVE id in the Token Factory console before deploying).
 # ---------------------------------------------------------------------------
-
-import asyncio
-import time
 
 NEBIUS_BASE_URL = os.environ.get(
     "NEBIUS_BASE_URL", "https://api.tokenfactory.nebius.com/v1").rstrip("/")
@@ -597,16 +639,16 @@ def _nebius_chat_sync(messages: list[dict], max_tokens: int,
                      "temperature": 0.1, "max_tokens": max_tokens}
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
-    req = urllib.request.Request(
+    t0 = time.perf_counter()
+    resp = requests.post(
         f"{NEBIUS_BASE_URL}/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
+        json=payload,
         headers={"Authorization": f"Bearer {os.environ['NEBIUS_API_KEY']}",
                  "Content-Type": "application/json"},
-        method="POST",
+        timeout=timeout,
     )
-    t0 = time.perf_counter()
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    resp.raise_for_status()
+    data = resp.json()
     return data, _nebius_telemetry(data, int((time.perf_counter() - t0) * 1000))
 
 
@@ -657,15 +699,9 @@ async def _nebius_summarize(profile, deal) -> str | None:
 # Agent Chat Protocol wiring
 # ---------------------------------------------------------------------------
 
-# REPLACE with a private seed phrase for production, or set AGENT_SEED env.
-AGENT_SEED = os.environ.get("AGENT_SEED", "REPLACE-ME-ai-deal-hunter-seed")
-
-agent = Agent(
-    name="ai-deal-hunter",
-    seed=AGENT_SEED,
-    mailbox=True,
-    publish_agent_details=True,
-)
+# Hosted construction: Agentverse assigns the address/mailbox; no port,
+# endpoint or seed is configured in code (aligns with hosted/agent.py).
+agent = Agent(name="ai-deal-hunter")
 
 protocol = Protocol(spec=chat_protocol_spec)
 
@@ -692,30 +728,47 @@ def extract_text(msg: ChatMessage) -> str:
     return "\n".join(parts).strip()
 
 
-def handle_user_text(text: str, last_ranked_ids: list[str],
-                     profile: UserProfile | None = None) -> tuple[str, list[str]]:
-    """Core conversation logic (pure; unit-testable without the network).
+def _session_key(sender: str) -> str:
+    return f"session:{sender}"
 
-    Returns (reply_text, new_last_ranked_ids).
+
+def handle_user_text(text: str, storage, sender: str,
+                     profile: UserProfile | None = None,
+                     deals: list[Deal] | None = None) -> str:
+    """Core conversation logic, storage-threaded for hosted semantics.
+
+    Hosted agents lose all in-memory state between invocations, so the
+    per-sender session (last ranked deal ids, for "checklist N") is read
+    from and written to `storage` — ctx.storage in production, any
+    get/set dict-like object in tests. Session shape (JSON-serializable):
+    {"ranked_ids": [...], "updated_at": epoch_seconds}.
+    Returns the reply text.
     """
-    deals = load_deals()
+    if deals is None:
+        deals = get_deals(storage)
     by_id = {d.id: d for d in deals}
+
+    session = storage.get(_session_key(sender)) or {}
+    last_ranked_ids = list(session.get("ranked_ids") or [])
+
+    def _save(ranked_ids: list[str]) -> None:
+        storage.set(_session_key(sender),
+                    {"ranked_ids": ranked_ids, "updated_at": time.time()})
 
     m = re.match(r"\s*(?:checklist|steps?|how to claim)\s*(\d+)?", text, re.I)
     if m and last_ranked_ids:
         idx = int(m.group(1) or 1) - 1
         if 0 <= idx < len(last_ranked_ids):
-            return make_checklist(by_id[last_ranked_ids[idx]]), last_ranked_ids
-        return (f"Pick a number between 1 and {len(last_ranked_ids)} from the list above.",
-                last_ranked_ids)
+            return make_checklist(by_id[last_ranked_ids[idx]])
+        return f"Pick a number between 1 and {len(last_ranked_ids)} from the list above."
 
     if re.search(r"\b(help|hi|hello|hey|start)\b", text, re.I) and len(text) < 40:
-        return HELP_TEXT, last_ranked_ids
+        return HELP_TEXT
 
     if profile is None:
         profile = parse_profile(text)
     if not profile.tools and profile.budget_usd is None:
-        return HELP_TEXT, last_ranked_ids
+        return HELP_TEXT
 
     ranked = rank_deals(profile, deals)
     reply = format_deal_list(ranked)
@@ -724,7 +777,6 @@ def handle_user_text(text: str, last_ranked_ids: list[str],
                   "Reply e.g. \"checklist 1\".")
     else:
         # Name the binding constraint so the user can relax exactly that.
-        from dataclasses import replace
         relaxed = rank_deals(replace(profile, max_risk="high"), deals)
         if relaxed and profile.max_risk != "high":
             reply += (f"\n\nNote: {len(relaxed)} current deal(s) match your "
@@ -732,7 +784,8 @@ def handle_user_text(text: str, last_ranked_ids: list[str],
                       f"\"{profile.max_risk}\" risk tolerance. Reply "
                       f"\"medium risk\" (or \"high risk\") and I'll show them "
                       f"with their risk tags so you can judge.")
-    return reply, [r.deal.id for r in ranked]
+    _save([r.deal.id for r in ranked])
+    return reply
 
 
 @protocol.on_message(ChatMessage)
@@ -744,25 +797,28 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
     text = extract_text(msg)
     ctx.logger.info(f"Message from {sender}: {text[:120]}")
 
-    state_key = f"last_ranked:{sender}"
-    last_ids = ctx.storage.get(state_key) or []
+    # Hosted agents reset memory per invocation: everything cross-message
+    # goes through ctx.storage (sessions + the 6h deals-feed cache).
+    deals = get_deals(ctx.storage)
 
     # Nebius hot path (skipped for checklist turns; falls back to rules).
     is_checklist = bool(re.match(
         r"\s*(?:checklist|steps?|how to claim)\s*\d*", text, re.I))
     profile, telemetry = (None, None) if is_checklist else await _nebius_parse_profile(text)
-    reply, new_ids = handle_user_text(text, list(last_ids), profile=profile)
+    reply = handle_user_text(text, ctx.storage, sender,
+                             profile=profile, deals=deals)
 
-    if telemetry is not None and new_ids and not is_checklist:
-        by_id = {d.id: d for d in load_deals()}
-        top = by_id.get(new_ids[0])
-        if top is not None and profile is not None:
-            summary = await _nebius_summarize(profile, top)
-            if summary:
-                reply += f"\n\n💡 {summary}"
-        reply += f"\n\n{_nebius_badge(telemetry)}"
-
-    ctx.storage.set(state_key, new_ids)
+    if telemetry is not None and not is_checklist:
+        session = ctx.storage.get(_session_key(sender)) or {}
+        ranked_ids = session.get("ranked_ids") or []
+        if ranked_ids and profile is not None:
+            by_id = {d.id: d for d in deals}
+            top = by_id.get(ranked_ids[0])
+            if top is not None:
+                summary = await _nebius_summarize(profile, top)
+                if summary:
+                    reply += f"\n\n💡 {summary}"
+            reply += f"\n\n{_nebius_badge(telemetry)}"
 
     await ctx.send(
         sender,
