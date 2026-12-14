@@ -36,7 +36,6 @@ Hosted-runtime notes (Agentverse Hosted Agents):
   - HTTP goes through `requests` (allowlisted); no filesystem access.
   - Secrets come from environment variables set in Agent Settings.
 """
-from __future__ import annotations
 
 import asyncio
 import json
