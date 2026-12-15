@@ -33,6 +33,7 @@ from uagents_core.contrib.protocols.chat import (
 from deals import load_deals
 from matcher import (
     UserProfile,
+    explain_exclusions,
     format_deal_list,
     make_checklist,
     parse_profile,
@@ -100,6 +101,8 @@ def handle_user_text(text: str, last_ranked_ids: list[str],
 
     ranked = rank_deals(profile, deals)
     reply = format_deal_list(ranked)
+    if ranked:
+        reply += explain_exclusions(profile, deals, ranked)
     if ranked:
         reply += ("\n\nWant the claim steps for one of these? "
                   "Reply e.g. \"checklist 1\".")

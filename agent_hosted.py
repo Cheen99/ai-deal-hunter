@@ -546,6 +546,40 @@ def format_deal_list(ranked: list[RankedDeal]) -> str:
     return "\n".join(lines)
 
 
+def explain_exclusions(profile: UserProfile, deals: list[Deal],
+                       ranked: list[RankedDeal], limit: int = 2,
+                       today: date | None = None) -> str:
+    """Name tool-matched deals the profile filtered out, and why.
+
+    Transparency is the product: a cautious user should see that a deal
+    was withheld for exceeding their risk tolerance or budget, not
+    wonder whether the agent missed it.
+    """
+    today = today or date.today()
+    shown = {r.deal.id for r in ranked}
+    out: list[tuple[float, str]] = []
+    for d in deals:
+        if d.id in shown or not is_current(d, today):
+            continue
+        if profile.tools and not (set(profile.tools) & set(d.tools)):
+            continue
+        if RISK_ORDER[d.risk] > RISK_ORDER[profile.max_risk]:
+            reason = (f"risk {d.risk.upper()} is above your "
+                      f"\"{profile.max_risk}\" tolerance — {d.risk_reason}")
+        elif profile.budget_usd is not None and d.cost_usd > profile.budget_usd:
+            reason = (f"costs ${d.cost_usd:.2f} upfront, above your "
+                      f"${profile.budget_usd:.2f} budget")
+        else:
+            continue
+        out.append((d.value_usd, f"- **{d.product}** ({d.vendor}): {reason}"))
+    if not out:
+        return ""
+    out.sort(key=lambda x: x[0], reverse=True)
+    lines = ["\nFiltered out for you (matched your tools, failed your limits):"]
+    lines += [line for _, line in out[:limit]]
+    return "\n".join(lines)
+
+
 def make_checklist(deal: Deal) -> str:
     lines = [f"Claim checklist — {deal.product}: {deal.offer}\n",
              f"Entry: {deal.entry_url}"]
@@ -772,6 +806,7 @@ def handle_user_text(text: str, storage, sender: str,
     ranked = rank_deals(profile, deals)
     reply = format_deal_list(ranked)
     if ranked:
+        reply += explain_exclusions(profile, deals, ranked)
         reply += ("\n\nWant the claim steps for one of these? "
                   "Reply e.g. \"checklist 1\".")
     else:

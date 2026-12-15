@@ -1,5 +1,4 @@
+private_keys.json
 .venv/
 __pycache__/
 *.pyc
-.env
-agent_data/

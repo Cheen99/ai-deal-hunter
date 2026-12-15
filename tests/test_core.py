@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tools.deals import SEED_DEALS, is_current, load_deals
-from tools.matcher import format_deal_list, make_checklist, parse_profile, rank_deals
+from tools.matcher import (explain_exclusions, format_deal_list, make_checklist,
+                           parse_profile, rank_deals)
 from agent import handle_user_text
 
 TODAY = date(2026, 12, 14)
@@ -72,6 +73,15 @@ reply2, _ = handle_user_text("checklist 1", ids)
 check("handler returns checklist for pick 1", "Claim checklist" in reply2)
 reply3, _ = handle_user_text("hello", [])
 check("handler returns help on greeting", "AI Deal Hunter" in reply3)
+# --- exclusion transparency ---
+p_low = parse_profile("I code with Cursor and Kiro. Budget $5 max, low risk only")
+r_low = rank_deals(p_low, SEED_DEALS, today=TODAY)
+excl = explain_exclusions(p_low, SEED_DEALS, r_low, today=TODAY)
+check("low-risk profile names filtered-out Kiro deal", "Kiro" in excl and "Filtered out" in excl)
+check("exclusions explain the binding limit", "above your" in excl)
+reply5, _ = handle_user_text("I code with Cursor and Kiro. Budget $5 max, low risk only", [])
+check("handler reply includes filtered-out section", "Filtered out for you" in reply5)
+
 reply4, _ = handle_user_text("checklist 99", ids)
 check("handler guards bad checklist index", "between 1 and" in reply4)
 
