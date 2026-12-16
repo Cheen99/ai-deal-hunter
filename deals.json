@@ -13,9 +13,9 @@
     ],
     "deadline": null,
     "risk": "medium",
-    "risk_reason": "Community-found official promo; seat states vary (some seats rate-limited or phone-verification gated); expiry ~30 days",
+    "risk_reason": "Last confirmed claimable 2026-12-13 (~$220/account, ~30-day validity); no fresh confirmation as of 2026-12-16. Re-verify the entry is still open before claiming",
     "source_type": "community",
-    "last_verified": "2026-12-13",
+    "last_verified": "2026-12-16",
     "cost_usd": 0,
     "value_usd": 220,
     "tools": [
@@ -23,7 +23,7 @@
       "openai"
     ],
     "cancel_reminder": "Credits expire ~30 days after grant; no renewal to cancel",
-    "status": "active",
+    "status": "unstable",
     "vetted_at": "",
     "vet_session": "",
     "vet_notes": ""
@@ -69,9 +69,9 @@
     ],
     "deadline": null,
     "risk": "medium",
-    "risk_reason": "Tiered eligibility; risk-control cooldowns (>72h) reported; one case of Apple ID ban after prepaying 3 months — use a secondary Apple ID",
+    "risk_reason": "Tiered eligibility (US $4.99 tier still purchasable with limits); benefit-loss and Antigravity ban reports increased 2026-12-15/16, including a paid account banned unused, and Google is actively reclaiming discounted subscriptions. Secondary Apple ID only; never prepay multiple months on a main Apple ID",
     "source_type": "community",
-    "last_verified": "2026-12-14",
+    "last_verified": "2026-12-16",
     "cost_usd": 1.99,
     "value_usd": 54,
     "tools": [
@@ -97,9 +97,9 @@
     ],
     "deadline": null,
     "risk": "medium",
-    "risk_reason": "Tiered eligibility (some accounts only see 16% off); benefit-loss reports conflict; use a secondary account first",
+    "risk_reason": "Tiered eligibility (some accounts only see 16% off); Gemini Pro benefit-loss reports rose 2026-12-15 (3+ same-day cases) and Google is actively reclaiming discounted subscriptions (refunds reported 2026-12-16). Claim on a secondary Google account first",
     "source_type": "community",
-    "last_verified": "2026-12-13",
+    "last_verified": "2026-12-16",
     "cost_usd": 1.99,
     "value_usd": 54,
     "tools": [
@@ -125,7 +125,7 @@
     ],
     "deadline": null,
     "risk": "medium",
-    "risk_reason": "Successful activations reported; card requirement unstated — check terms at activation; benefits mainly web Gemini (Antigravity limited); US-IP success rate higher",
+    "risk_reason": "Successful activations reported; card requirement unstated — check terms at activation; benefits mainly web Gemini (Antigravity limited); US-IP success rate higher. No fresh confirmation since 2026-12-11",
     "source_type": "community",
     "last_verified": "2026-12-11",
     "cost_usd": 0,
@@ -152,10 +152,10 @@
       "Redeem before the deadline and keep the subscription uninterrupted"
     ],
     "deadline": "2026-12-31",
-    "risk": "medium",
-    "risk_reason": "Forged-document routes are dead and risky; real-document manual review still works but upload blocks and tightening reported 2026-12-14; granted tier varies (trial vs 1 year)",
+    "risk": "high",
+    "risk_reason": "Real-document manual review still passes (two new accounts approved 2026-12-14), but Google is actively reclaiming discounted student subscriptions (Japan student Pro refunded within a month, 2026-12-16), re-verification is reported after ~2 weeks, and Antigravity cannot use top models on student Pro; deadline 2026-12-31. Use a secondary account",
     "source_type": "official",
-    "last_verified": "2026-12-14",
+    "last_verified": "2026-12-16",
     "cost_usd": 0,
     "value_usd": 240,
     "tools": [
@@ -265,15 +265,126 @@
     ],
     "deadline": null,
     "risk": "low",
-    "risk_reason": "Legitimate certification route; small quota; forged documents not advised (ban risk)",
+    "risk_reason": "Official teacher plan; approvals are inconsistent (one next-day approval and two real-teacher rejections reported 2026-12-15). Real teacher identity required; forged documents risk a ban",
     "source_type": "official",
-    "last_verified": "2026-12-13",
+    "last_verified": "2026-12-15",
     "cost_usd": 0,
     "value_usd": 10,
     "tools": [
       "doubao"
     ],
     "cancel_reminder": "No renewal; benefit runs its term",
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
+  },
+  {
+    "id": "chatgpt-business-free-month",
+    "product": "ChatGPT Business",
+    "vendor": "OpenAI",
+    "offer": "First month free for 5 seats with code team-1-month-free (list ~€106.55)",
+    "entry_url": "https://linux.do/t/topic/3363095",
+    "steps": [
+      "Open ChatGPT Business signup and apply code team-1-month-free",
+      "Bind a card only if month 1 shows €0",
+      "Cancel auto-renewal immediately after claiming and note the expiry date"
+    ],
+    "deadline": "2026-12-31",
+    "risk": "medium",
+    "risk_reason": "Official promo valid to 2026-12-31 and still confirmed 2026-12-16; card required and auto-renews to paid — cancel renewal immediately after claiming. Never use third-party card-binding intermediaries",
+    "source_type": "official",
+    "last_verified": "2026-12-16",
+    "cost_usd": 0,
+    "value_usd": 110,
+    "tools": [
+      "chatgpt",
+      "openai"
+    ],
+    "cancel_reminder": "Cancel auto-renewal the same day you claim; paid billing starts after month 1",
+    "status": "active",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
+  },
+  {
+    "id": "google-fi-ultra",
+    "product": "Google AI Ultra (via Fi)",
+    "vendor": "Google",
+    "offer": "Community-found route: switching Google Fi to Ultra reportedly granted 20X AI Ultra benefits at ~$0",
+    "entry_url": "https://linux.do/t/topic/3367385",
+    "steps": [
+      "Not recommended: read the source reports first",
+      "If attempted at all, use a throwaway account only — never a main account"
+    ],
+    "deadline": null,
+    "risk": "high",
+    "risk_reason": "Community-found route exploiting a suspected Fi billing linkage; by 2026-12-16 reports show 404 errors, eSIM activation failures, risk controls and account bans — the loophole appears patched within hours. Clawback, back-charges and bans are all possible. Do not touch with a main account",
+    "source_type": "community",
+    "last_verified": "2026-12-16",
+    "cost_usd": 0,
+    "value_usd": 250,
+    "tools": [
+      "gemini",
+      "google"
+    ],
+    "cancel_reminder": "No renewal; risk is account loss, not billing",
+    "status": "unstable",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
+  },
+  {
+    "id": "student-ai-pro-invite",
+    "product": "Google AI Pro (student invite)",
+    "vendor": "Google",
+    "offer": "Invitation-email case: 12 months of AI Pro free (4x Gemini quota, 5 TB), then $19.99/mo",
+    "entry_url": "https://linux.do/t/topic/3368633",
+    "steps": [
+      "Check the mailbox of a Google account with prior student verification for an invitation email",
+      "Bind a card only if the checkout shows 12 months at $0",
+      "Note the billing start date (reported 2027-12-15) and cancel before it"
+    ],
+    "deadline": null,
+    "risk": "medium",
+    "risk_reason": "Single reported case (2026-12-16) on an account with prior Jio student verification; eligibility appears tied to existing student status and is account-targeted. Card required; billing auto-starts after the free year",
+    "source_type": "community",
+    "last_verified": "2026-12-16",
+    "cost_usd": 0,
+    "value_usd": 240,
+    "tools": [
+      "gemini",
+      "google"
+    ],
+    "cancel_reminder": "Cancel before the free year ends (billing reported from 2027-12-15)",
+    "status": "unstable",
+    "vetted_at": "",
+    "vet_session": "",
+    "vet_notes": ""
+  },
+  {
+    "id": "deepseek-v41-flash-1214",
+    "product": "DeepSeek V4.1 Flash 1214 (WorkBuddy)",
+    "vendor": "DeepSeek",
+    "offer": "Free-period access on WorkBuddy international: ~50M tokens/day through 2026-12-31",
+    "entry_url": "https://linux.do/t/topic/3362560",
+    "steps": [
+      "Sign in to WorkBuddy international with GitHub or Google",
+      "Select DeepSeek V4.1 Flash 1214 during the free period",
+      "Expect rate limits and queues at peak times"
+    ],
+    "deadline": "2026-12-31",
+    "risk": "low",
+    "risk_reason": "Official free period through 2026-12-31; standard platform rate limits and queue congestion apply. Also free on other platforms (e.g. Doubao at 0.01x usage with daily check-in points)",
+    "source_type": "official",
+    "last_verified": "2026-12-16",
+    "cost_usd": 0,
+    "value_usd": 15,
+    "tools": [
+      "deepseek",
+      "cursor"
+    ],
+    "cancel_reminder": "Free period ends 2026-12-31; no renewal to cancel",
     "status": "active",
     "vetted_at": "",
     "vet_session": "",
