@@ -60,7 +60,7 @@
     "id": "gemini-ios-discount",
     "product": "Gemini AI Pro (iOS)",
     "vendor": "Google",
-    "offer": "Targeted iOS pricing: $1.99/mo (US-leaning) or $4.99/mo for 3 months, then $19.99/mo",
+    "offer": "Targeted iOS pricing (not guaranteed — your account may show full price): $1.99/mo (US-leaning) or $4.99/mo for 3 months, then $19.99/mo",
     "entry_url": "https://linux.do/t/topic/3345369",
     "steps": [
       "Open Gemini app on iPhone and check the subscription page for a targeted price",
@@ -144,12 +144,13 @@
     "id": "google-student-offer",
     "product": "Google AI Pro (student)",
     "vendor": "Google",
-    "offer": "Student offer: free/discounted AI Pro via SheerID student verification",
+    "offer": "Student offer: free/discounted AI Pro via SheerID student verification (verify by 2026-12-31)",
     "entry_url": "https://one.google.com/ai-student",
     "steps": [
-      "Open the student offer page",
-      "Verify with a real student ID + class schedule (manual review ~5 days)",
-      "Redeem before the deadline and keep the subscription uninterrupted"
+      "Open the student offer page and start SheerID verification",
+      "Upload a real student ID + current class schedule; manual review takes ~5 days (start before 2026-12-26 to be safe)",
+      "If asked to re-verify, resubmit the same documents promptly",
+      "Redeem before 2026-12-31 and keep the subscription uninterrupted"
     ],
     "deadline": "2026-12-31",
     "risk": "high",

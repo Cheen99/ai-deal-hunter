@@ -123,6 +123,25 @@ def rank_deals(profile: UserProfile, deals: list[Deal],
     return out[:limit]
 
 
+
+def deadline_label(deal: Deal, today: date | None = None) -> str:
+    """Deadline with a human countdown, e.g. '2026-12-31 (14 days left)'."""
+    if not deal.deadline:
+        return ""
+    today = today or date.today()
+    try:
+        left = (date.fromisoformat(deal.deadline) - today).days
+    except ValueError:
+        return deal.deadline
+    if left < 0:
+        return f"{deal.deadline} (expired {-left} day(s) ago)"
+    if left == 0:
+        return f"{deal.deadline} (ends today)"
+    if left == 1:
+        return f"{deal.deadline} (1 day left)"
+    return f"{deal.deadline} ({left} days left)"
+
+
 def risk_tag(deal: Deal) -> str:
     icon = {"low": "🟢 LOW", "medium": "🟡 MEDIUM", "high": "🔴 HIGH"}[deal.risk]
     return f"{icon} — {deal.risk_reason}"
@@ -140,7 +159,7 @@ def format_deal_list(ranked: list[RankedDeal]) -> str:
         lines.append(f"   Risk: {risk_tag(d)}")
         lines.append(f"   Entry: {d.entry_url}")
         if d.deadline:
-            lines.append(f"   Deadline: {d.deadline}")
+            lines.append(f"   Deadline: {deadline_label(d)}")
         lines.append(f"   Reminder: {d.cancel_reminder}")
         lines.append(f"   Reply \"checklist {i}\" for step-by-step claim instructions.\n")
     return "\n".join(lines)
@@ -184,7 +203,7 @@ def make_checklist(deal: Deal) -> str:
     lines = [f"Claim checklist — {deal.product}: {deal.offer}\n",
              f"Entry: {deal.entry_url}"]
     if deal.deadline:
-        lines.append(f"Deadline: {deal.deadline} (do not miss it)")
+        lines.append(f"Deadline: {deadline_label(deal)} — do not miss it")
     lines.append(f"Risk: {risk_tag(deal)}\n")
     for i, step in enumerate(deal.steps, 1):
         lines.append(f"[ ] {i}. {step}")

@@ -523,6 +523,25 @@ def rank_deals(profile: UserProfile, deals: list[Deal],
     return out[:limit]
 
 
+
+def deadline_label(deal: Deal, today: date | None = None) -> str:
+    """Deadline with a human countdown, e.g. '2026-12-31 (14 days left)'."""
+    if not deal.deadline:
+        return ""
+    today = today or date.today()
+    try:
+        left = (date.fromisoformat(deal.deadline) - today).days
+    except ValueError:
+        return deal.deadline
+    if left < 0:
+        return f"{deal.deadline} (expired {-left} day(s) ago)"
+    if left == 0:
+        return f"{deal.deadline} (ends today)"
+    if left == 1:
+        return f"{deal.deadline} (1 day left)"
+    return f"{deal.deadline} ({left} days left)"
+
+
 def risk_tag(deal: Deal) -> str:
     icon = {"low": "🟢 LOW", "medium": "🟡 MEDIUM", "high": "🔴 HIGH"}[deal.risk]
     return f"{icon} — {deal.risk_reason}"
@@ -540,7 +559,7 @@ def format_deal_list(ranked: list[RankedDeal]) -> str:
         lines.append(f"   Risk: {risk_tag(d)}")
         lines.append(f"   Entry: {d.entry_url}")
         if d.deadline:
-            lines.append(f"   Deadline: {d.deadline}")
+            lines.append(f"   Deadline: {deadline_label(d)}")
         lines.append(f"   Reminder: {d.cancel_reminder}")
         lines.append(f"   Reply \"checklist {i}\" for step-by-step claim instructions.\n")
     return "\n".join(lines)
@@ -584,7 +603,7 @@ def make_checklist(deal: Deal) -> str:
     lines = [f"Claim checklist — {deal.product}: {deal.offer}\n",
              f"Entry: {deal.entry_url}"]
     if deal.deadline:
-        lines.append(f"Deadline: {deal.deadline} (do not miss it)")
+        lines.append(f"Deadline: {deadline_label(deal)} — do not miss it")
     lines.append(f"Risk: {risk_tag(deal)}\n")
     for i, step in enumerate(deal.steps, 1):
         lines.append(f"[ ] {i}. {step}")
@@ -749,8 +768,61 @@ HELP_TEXT = (
     "• your budget (e.g. \"free only\" or \"up to $5\")\n"
     "• your risk tolerance (low / medium / high)\n\n"
     "Example: \"I use Gemini and ChatGPT, free only, low risk.\"\n"
-    "After I list deals, reply \"checklist 1\" for step-by-step claim instructions."
+    "After I list deals, reply \"checklist 1\" for step-by-step claim instructions.\n"
+    "Wondering why a tool is missing? Ask \"why no Perplexity?\" and I will explain."
 )
+
+
+
+KNOWN_TOOLS = ["perplexity", "claude", "copilot", "windsurf", "grok",
+               "cursor", "chatgpt", "gemini", "kiro", "deepseek", "kimi",
+               "doubao", "glm", "zcode", "openai", "anthropic", "meta ai"]
+
+
+def explain_missing_tool(text: str, deals: list[Deal],
+                         profile: UserProfile) -> str | None:
+    """Answer 'why no X?' directly instead of silently omitting X.
+
+    Testers told us a missing tool reads like a bug. Say plainly whether
+    X has no verified current offer in the dataset, or has offers that
+    the user's own limits filtered out (and which limit did it).
+    """
+    low = text.lower()
+    if not re.search(r"why|what about|any\b|missing|where", low):
+        return None
+    tool = next((t for t in KNOWN_TOOLS if t in low), None)
+    if tool is None:
+        return None
+    today = date.today()
+    mine = [d for d in deals if tool in [x.lower() for x in d.tools]
+            and is_current(d, today)]
+    if not mine:
+        return (f"No verified current deal for **{tool.title()}** in my "
+                f"dataset right now. I re-check official terms and "
+                f"community reports twice a day, and I only list offers "
+                f"I can verify — if {tool.title()} runs a promo, it will "
+                f"show up here. Meanwhile, tell me another tool you use "
+                f"and I'll match what exists today.")
+    shown = rank_deals(profile, deals)
+    shown_ids = {r.deal.id for r in shown}
+    hidden = [d for d in mine if d.id not in shown_ids]
+    if not hidden:
+        return None
+    parts = []
+    for d in hidden[:2]:
+        if RISK_ORDER[d.risk] > RISK_ORDER[profile.max_risk]:
+            why = (f"risk {d.risk.upper()} is above your "
+                   f'"{profile.max_risk}" tolerance — {d.risk_reason}')
+        elif profile.budget_usd is not None and d.cost_usd > profile.budget_usd:
+            why = (f"costs ${d.cost_usd:.2f} upfront, above your "
+                   f"${profile.budget_usd:.2f} budget")
+        else:
+            why = "it ranked below the deals I already showed you"
+        parts.append(f"- **{d.product}**: {why}")
+    return (f"{tool.title()} is in my dataset, but your limits filtered "
+            f"it out:\n" + "\n".join(parts) +
+            "\nSay \"medium risk\" or raise your budget and I'll "
+            "include it with its risk tag.")
 
 
 def extract_text(msg: ChatMessage) -> str:
@@ -794,12 +866,21 @@ def handle_user_text(text: str, storage, sender: str,
         if 0 <= idx < len(last_ranked_ids):
             return make_checklist(by_id[last_ranked_ids[idx]])
         return f"Pick a number between 1 and {len(last_ranked_ids)} from the list above."
+    if m and not last_ranked_ids:
+        return ("I don't have a deal list for you yet, so there's no "
+                "checklist to open. First tell me your tools, budget and "
+                "risk tolerance — e.g. \"I use Gemini and ChatGPT, free "
+                "only, medium risk\" — then reply \"checklist 1\" on "
+                "the list I send.")
 
     if re.search(r"\b(help|hi|hello|hey|start)\b", text, re.I) and len(text) < 40:
         return HELP_TEXT
 
     if profile is None:
         profile = parse_profile(text)
+    missing = explain_missing_tool(text, deals, profile)
+    if missing:
+        return missing
     if not profile.tools and profile.budget_usd is None:
         return HELP_TEXT
 
