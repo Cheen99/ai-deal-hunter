@@ -860,6 +860,8 @@ def handle_user_text(text: str, storage, sender: str,
         storage.set(_session_key(sender),
                     {"ranked_ids": ranked_ids, "updated_at": time.time()})
 
+    # ASI:One may prefix messages with "@ai-deal-hunter"; strip mentions.
+    text = re.sub(r"^\s*(?:@[\w-]+\s+)+", "", text)
     m = re.match(r"\s*(?:checklist|steps?|how to claim)\s*(\d+)?", text, re.I)
     if m and last_ranked_ids:
         idx = int(m.group(1) or 1) - 1
@@ -918,7 +920,7 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
 
     # Nebius hot path (skipped for checklist turns; falls back to rules).
     is_checklist = bool(re.match(
-        r"\s*(?:checklist|steps?|how to claim)\s*\d*", text, re.I))
+        r"\s*(?:@[\w-]+\s+)*(?:checklist|steps?|how to claim)\s*\d*", text, re.I))
     profile, telemetry = (None, None) if is_checklist else await _nebius_parse_profile(text)
     reply = handle_user_text(text, ctx.storage, sender,
                              profile=profile, deals=deals)
