@@ -24,7 +24,7 @@ ASI:One chat ──ACP──▶ agent.py (uAgents, AgentChatProtocol 0.3.0)
                         parse_profile → rank_deals → format / make_checklist
                         ▼
                       tools/deals.py
-                        SEED_DEALS (curated, last verified 2026-12-14)
+                        SEED_DEALS (curated fallback; live feed refreshed twice daily)
                         └─ live refresh from DEALS_FEED_URL (JSON), seed fallback
 ```
 
@@ -100,7 +100,7 @@ LUXOR_API_KEY=lx_... python luxor_proof.py
 python tools/export_feed.py   # merge vetting into the live feed
 ```
 
-Claiming the event credits: sign up via https://luxor.ai/events/merry-shipmas (USD 250 applied automatically, no card, no code), then create the API key in the dashboard. Note: promo-credit workspaces have restricted sandbox egress (GitHub raw + package registries allowed), which this design respects — vetting runs on uploaded data, not live scraping.
+Claiming the event credits: sign up via https://luxor.ai/events/merry-shipmas, then create the API key in the dashboard. Credit grants appear on the workspace billing page — verify the balance there before running the proof (the event offer splits into a signup portion and a card portion). Note: promo-credit workspaces have restricted sandbox egress (GitHub raw + package registries allowed), which this design respects — vetting runs on uploaded data, not live scraping.
 
 ## Data & freshness
 
