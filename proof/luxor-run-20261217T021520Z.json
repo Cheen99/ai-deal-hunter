@@ -1,0 +1,148 @@
+{
+  "session_id": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+  "endpoint": "https://dpwf44ucym3yrfe6jxwt7ly5vgcpwk6u2h.us.sb.luxor.sh",
+  "run_at": "20261217T021520Z",
+  "vetted": [
+    {
+      "id": "chatgpt-business-plugin-credits",
+      "verdict": "caution",
+      "flags": [
+        "unstable: eligibility/evidence shifting",
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 1,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "chatgpt-plus-free-month",
+      "verdict": "caution",
+      "flags": [
+        "unstable: eligibility/evidence shifting",
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 3,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "gemini-ios-discount",
+      "verdict": "caution",
+      "flags": [
+        "unstable: eligibility/evidence shifting",
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 1,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "google-one-199x3",
+      "verdict": "caution",
+      "flags": [
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 1,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "gemini-team-trial",
+      "verdict": "caution",
+      "flags": [
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 6,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "google-student-offer",
+      "verdict": "caution",
+      "flags": [
+        "high risk \u2014 read the catch before claiming"
+      ],
+      "days_to_deadline": 14,
+      "stale_days": 1,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "kiro-december-10k",
+      "verdict": "caution",
+      "flags": [
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": 14,
+      "stale_days": 3,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "zcode-glm-credits",
+      "verdict": "caution",
+      "flags": [
+        "unstable: eligibility/evidence shifting",
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 3,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "gpt-dot-subagents",
+      "verdict": "caution",
+      "flags": [
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 3,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "doubao-teacher",
+      "verdict": "ok",
+      "flags": [],
+      "days_to_deadline": null,
+      "stale_days": 2,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "chatgpt-business-free-month",
+      "verdict": "ok",
+      "flags": [],
+      "days_to_deadline": 14,
+      "stale_days": 1,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "google-fi-ultra",
+      "verdict": "caution",
+      "flags": [
+        "unstable: eligibility/evidence shifting",
+        "community-reported, not an official promise",
+        "high risk \u2014 read the catch before claiming"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 1,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "student-ai-pro-invite",
+      "verdict": "caution",
+      "flags": [
+        "unstable: eligibility/evidence shifting",
+        "community-reported, not an official promise"
+      ],
+      "days_to_deadline": null,
+      "stale_days": 1,
+      "vetted_at": "2026-12-17"
+    },
+    {
+      "id": "deepseek-v41-flash-1214",
+      "verdict": "ok",
+      "flags": [],
+      "days_to_deadline": 14,
+      "stale_days": 1,
+      "vetted_at": "2026-12-17"
+    }
+  ]
+}

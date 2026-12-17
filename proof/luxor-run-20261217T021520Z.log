@@ -1,0 +1,44 @@
+session_id=01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1 state=SESSION_STATE_RUNNING endpoint=https://dpwf44ucym3yrfe6jxwt7ly5vgcpwk6u2h.us.sb.luxor.sh
+whoami_exit=0
+Linux ai-deal-hunter-vet-20261217t021520z 6.18.67 #1 SMP Tue Dec  8 19:25:57 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+tenki
+ai-deal-hunter-vet-20261217t021520z
+uploaded deals.json (14932 bytes)
+uploaded tools/vet.py (2868 bytes)
+vet_exit=0
+[
+  {
+    "id": "chatgpt-business-plugin-credits",
+    "verdict": "caution",
+    "flags": [
+      "unstable: eligibility/evidence shifting",
+      "community-reported, not an official promise"
+    ],
+    "days_to_deadline": null,
+    "stale_days": 1,
+    "vetted_at": "2026-12-17"
+  },
+  {
+    "id": "chatgpt-plus-free-month",
+    "verdict": "caution",
+    "flags": [
+      "unstable: eligibility/evidence shifting",
+      "community-reported, not an official promise"
+    ],
+    "days_to_deadline": null,
+    "stale_days": 3,
+    "vetted_at": "2026-12-17"
+  },
+  {
+    "id": "gemini-ios-discount",
+    "verdict": "caution",
+    "flags": [
+      "unstable: eligibility/evidence shifting",
+      "community-reported, not an official promise"
+    ],
+    "days_to_deadline": null,
+    "stale_days": 1,
+ 
+vetted.json downloaded: 14 entries
+PROOF OK
+session terminated

@@ -24,9 +24,9 @@
     ],
     "cancel_reminder": "Credits expire ~30 days after grant; no renewal to cancel",
     "status": "unstable",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "unstable: eligibility/evidence shifting; community-reported, not an official promise"
   },
   {
     "id": "chatgpt-plus-free-month",
@@ -52,9 +52,9 @@
     ],
     "cancel_reminder": "Cancel auto-renew the same day you subscribe",
     "status": "unstable",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "unstable: eligibility/evidence shifting; community-reported, not an official promise"
   },
   {
     "id": "gemini-ios-discount",
@@ -80,9 +80,9 @@
     ],
     "cancel_reminder": "Cancel before the 4th monthly charge ($19.99)",
     "status": "unstable",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "unstable: eligibility/evidence shifting; community-reported, not an official promise"
   },
   {
     "id": "google-one-199x3",
@@ -108,9 +108,9 @@
     ],
     "cancel_reminder": "Cancel before the 4th monthly charge ($19.99)",
     "status": "active",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "community-reported, not an official promise"
   },
   {
     "id": "gemini-team-trial",
@@ -136,9 +136,9 @@
     ],
     "cancel_reminder": "Cancel renewal before the 1-month trial ends",
     "status": "active",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "community-reported, not an official promise"
   },
   {
     "id": "google-student-offer",
@@ -164,9 +164,9 @@
     ],
     "cancel_reminder": "Redeem by 2026-12-31; do not interrupt the subscription",
     "status": "active",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "high risk — read the catch before claiming"
   },
   {
     "id": "kiro-december-10k",
@@ -193,9 +193,9 @@
     ],
     "cancel_reminder": "Downgrade to Free right after upgrading; billing starts 2027-01-01 otherwise",
     "status": "active",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "community-reported, not an official promise"
   },
   {
     "id": "zcode-glm-credits",
@@ -221,9 +221,9 @@
     ],
     "cancel_reminder": "Credits expire per batch; spend promptly",
     "status": "unstable",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "unstable: eligibility/evidence shifting; community-reported, not an official promise"
   },
   {
     "id": "gpt-dot-subagents",
@@ -249,9 +249,9 @@
     ],
     "cancel_reminder": "No renewal; daily limit resets in ~2-14h",
     "status": "active",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "community-reported, not an official promise"
   },
   {
     "id": "doubao-teacher",
@@ -275,8 +275,8 @@
     ],
     "cancel_reminder": "No renewal; benefit runs its term",
     "status": "active",
-    "vetted_at": "",
-    "vet_session": "",
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
     "vet_notes": ""
   },
   {
@@ -303,8 +303,8 @@
     ],
     "cancel_reminder": "Cancel auto-renewal the same day you claim; paid billing starts after month 1",
     "status": "active",
-    "vetted_at": "",
-    "vet_session": "",
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
     "vet_notes": ""
   },
   {
@@ -330,9 +330,9 @@
     ],
     "cancel_reminder": "No renewal; risk is account loss, not billing",
     "status": "unstable",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "unstable: eligibility/evidence shifting; community-reported, not an official promise; high risk — read the catch before claiming"
   },
   {
     "id": "student-ai-pro-invite",
@@ -358,9 +358,9 @@
     ],
     "cancel_reminder": "Cancel before the free year ends (billing reported from 2027-12-15)",
     "status": "unstable",
-    "vetted_at": "",
-    "vet_session": "",
-    "vet_notes": ""
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
+    "vet_notes": "unstable: eligibility/evidence shifting; community-reported, not an official promise"
   },
   {
     "id": "deepseek-v41-flash-1214",
@@ -386,8 +386,8 @@
     ],
     "cancel_reminder": "Free period ends 2026-12-31; no renewal to cancel",
     "status": "active",
-    "vetted_at": "",
-    "vet_session": "",
+    "vetted_at": "2026-12-17",
+    "vet_session": "01a281c8-5d94-7e7e-b5a9-ecd7f6f84ec1",
     "vet_notes": ""
   }
 ]
