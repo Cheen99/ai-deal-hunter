@@ -348,7 +348,7 @@ def _embedded_deals() -> list[Deal]:
     return [_deal_from_dict(d) for d in json.loads(EMBEDDED_DEALS_JSON)]
 
 
-FEED_CACHE_KEY = "deals_feed_cache"
+FEED_CACHE_KEY = "deals_feed_cache_v2"
 FEED_CACHE_TTL_SECONDS = 6 * 60 * 60  # refetch the feed at most every 6h
 
 
